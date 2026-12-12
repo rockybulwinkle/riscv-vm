@@ -9,7 +9,7 @@ from collections import defaultdict
 
 
 
-LITTLE="little"
+LITTLE=0 #Used to be a string. Now the comparisons should be faster?
 ENDIAN=LITTLE
 
 
@@ -46,7 +46,7 @@ class MemoryRegion(bytearray):
 
 class Memory:
     def __init__(self):
-        self._mem = defaultdict(lambda: bytearray(1 << PSHIFT))
+        self._mem = dict()
         self._mem[UART_PAGE] = UART(self)
         self._time_spent_waiting = datetime.timedelta()
 
@@ -62,7 +62,10 @@ class Memory:
         #I don't care. I say that if they try that, their impl is broken!
         #This way I can keep the same code path...
         
-        page = self._mem[paddr]
+        try:
+            page = self._mem[paddr]
+        except KeyError:
+            return 0
 
         addr &= PMASK
         
@@ -83,7 +86,11 @@ class Memory:
 
         paddr = addr >> PSHIFT
 
-        page = self._mem[paddr]
+        try:
+            page = self._mem[paddr]
+        except:
+            page = bytearray(1 << PSHIFT)
+            self._mem[paddr] = page
         addr &= PMASK
 
         if ENDIAN==LITTLE:
