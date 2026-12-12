@@ -18,16 +18,21 @@ class OpCode:
     def execute(cls, op, state):
         raise NotImlementedError()
 
+    op_cache = dict()
     @classmethod
     def call(cls, state):
         instr = state.mem.peek(state.regs.pc, 4)
-        op = cls.decode(instr)
+        try:
+            op = op_cache[instr]
+        except KeyError:
+            op = cls.decode(instr)
+            op_cache[instr] = op
+
         return cls.execute(op, state)
 
 class RType(OpCode):
     Op = collections.namedtuple("RTypeOps", "op rd funct3 rs1 rs2 funct7")
     @classmethod
-    @functools.lru_cache(maxsize=decode_lru_size)
     def decode(cls, instr):
         op = util.extract_bitfield(instr, 6, 0)
         rd = util.extract_bitfield(instr, 11, 7)
@@ -41,7 +46,6 @@ class RType(OpCode):
 class IType(OpCode):
     Op = collections.namedtuple("ITypeOps", "op rd funct3 rs1 imm")
     @classmethod
-    @functools.lru_cache(maxsize=decode_lru_size)
     def decode(cls, instr):
         op = util.extract_bitfield(instr, 6, 0)
         rd = util.extract_bitfield(instr, 11, 7)
@@ -58,7 +62,6 @@ class IType(OpCode):
 class SType(OpCode):
     Op = collections.namedtuple("STypeOps", "op funct3 rs1 rs2 imm")
     @classmethod
-    @functools.lru_cache(maxsize=decode_lru_size)
     def decode(cls, instr):
         op = util.extract_bitfield(instr, 6, 0)
         imm_4_0 = util.extract_bitfield(instr, 11, 7) << 0
@@ -78,7 +81,6 @@ class SType(OpCode):
 class BType(OpCode):
     Op = collections.namedtuple("BTypeOps", "op funct3 rs1 rs2 imm")
     @classmethod
-    @functools.lru_cache(maxsize=decode_lru_size)
     def decode(cls, instr):
         op = util.extract_bitfield(instr, 6, 0)
         imm_11 = util.extract_bitfield(instr, 7,7) << 11
@@ -100,7 +102,6 @@ class BType(OpCode):
 class UType(OpCode):
     Op = collections.namedtuple("UTypeOps", "op rd imm")
     @classmethod
-    @functools.lru_cache(maxsize=decode_lru_size)
     def decode(cls, instr):
         op = util.extract_bitfield(instr, 6, 0)
         rd = util.extract_bitfield(instr, 11, 7)
@@ -116,7 +117,6 @@ class UType(OpCode):
 class JType(OpCode):
     Op = collections.namedtuple("JTypeOps", "op rd imm")
     @classmethod
-    @functools.lru_cache(maxsize=decode_lru_size)
     def decode(cls, instr):
         op = util.extract_bitfield(instr, 6, 0)
         rd = util.extract_bitfield(instr, 11, 7)
