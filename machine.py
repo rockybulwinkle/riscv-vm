@@ -37,9 +37,9 @@ class Machine:
             instr = self.state.mem.peek(self.state.regs.pc, 4)
             if conf.DEBUG: print("PC is", hex(self.state.regs.pc))
             if conf.DEBUG: print("instr is", bin(instr), hex(instr))
-            instr&=0b1111111
+            instr_opfield = instr&0b1111111
             try:
-                newpc = ops.op_lookup[instr].call(self.state)
+                newpc = ops.op_lookup[instr_opfield].call(self.state, instr)
             except ops.ECallException:
                 return
 

@@ -20,8 +20,7 @@ class OpCode:
 
     op_cache = dict()
     @classmethod
-    def call(cls, state):
-        instr = state.mem.peek(state.regs.pc, 4)
+    def call(cls, state, instr):
         try:
             op = cls.op_cache[instr]
         except KeyError:
