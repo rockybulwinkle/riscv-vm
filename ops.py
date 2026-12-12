@@ -164,7 +164,7 @@ class JALR(IType):
         retval = IType.sign_extend(op.imm) + state.regs.get(op.rs1)
         state.regs.set(op.rd, pc+4)
 
-        return retval & self.RETVAL_MASK
+        return retval & cls.RETVAL_MASK
 
 class Branch(BType):
     BEQ= 0b000
