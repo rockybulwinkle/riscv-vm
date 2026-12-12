@@ -1,10 +1,9 @@
 import functools
 
-@functools.lru_cache(maxsize=None)
 def generate_mask(msb, lsb):
-    bitlen = msb-lsb+1
-    mask = "1"*bitlen + "0" * lsb
-    return int(mask, 2)
+    high_mask = (1 << (msb+1))-1
+    low_mask = (1 << lsb)-1
+    return high_mask ^ low_mask
 
 def extract_bitfield(val, msb, lsb):
     val &= generate_mask(msb,lsb)
