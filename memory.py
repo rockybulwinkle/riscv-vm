@@ -2,10 +2,10 @@ import conf
 import util
 import datetime
 
-from collections import defaultdict
-
 #Just a simple read/write memory to start with.
 #All addresses R/W for now. May start implemention MMU or memory regions later...
+
+#MEMORY REGIONS ARE HEREEEEE YEEEEEEEEEEEEE
 
 
 
@@ -98,6 +98,6 @@ class Memory:
                 page[i+addr] = (val >> (8*i)) & 0xFF
         else:
             for i in range(num_bytes):
-                self._mem[num_bytes-1-i+addr] = (val >> (8*i)) & 0xFF
+                page[num_bytes-1-i+addr] = (val >> (8*i)) & 0xFF
         
         if conf.DEBUG: print ("Wrote %d bytes at addr"%num_bytes, hex(addr), ", data=", hex(val))
