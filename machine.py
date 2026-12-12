@@ -30,7 +30,7 @@ class Machine:
         if conf.DEBUG:
             oldsp = self.state.regs.get(2)
         while True:
-            oldpc = self.state_regs.pc
+            oldpc = self.state.regs.pc
             instr = self.state.mem.peek(oldpc, 4)
             if conf.DEBUG:
                 print("PC is", hex(self.state.regs.pc))
@@ -44,7 +44,7 @@ class Machine:
             if newpc is not None:
                 self.state.regs.pc = newpc
             else:
-                self.state.regs.pc = old_pc + 4
+                self.state.regs.pc = oldpc + 4
             if conf.DEBUG:
                 newsp = self.state.regs.get(2)
                 if oldsp != newsp:

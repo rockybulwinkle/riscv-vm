@@ -17,55 +17,78 @@ class UnalignedException(Exception):
     pass
 
 
+PSHIFT = 12
+UART_PAGE = 0xA0000000 >> PSHIFT
+PMASK = (1 << (PSHIFT))-1
+
+class UART:
+    def __init__(self, parent):
+        self.parent = parent
+
+    def __getitem__(self, idx):
+        if conf.DEBUG: print("getch:", end="", flush=True)
+        start=datetime.datetime.now()
+        val = util.getch()
+        end=datetime.datetime.now()
+        self.parent._time_spent_waiting+= end-start
+        if conf.DEBUG: print(val)
+        val = ord(val)
+        return val
+
+    def __setitem__(self, idx, val):
+        if conf.DEBUG:
+            print("******Printed char:", chr(val&0xFF))
+        else:
+            print(chr(val&0xFF), end="", flush=True)
+
+class MemoryRegion(bytearray):
+    pass # :) don't need more for now
+
 class Memory:
     def __init__(self):
-        self._mem = defaultdict(lambda: 0)
-        self.allow_unaligned=True
+        self._mem = defaultdict(lambda: bytearray(1 << PSHIFT))
+        self._mem[UART_PAGE] = UART(self)
         self._time_spent_waiting = datetime.timedelta()
-
-    def check_alignment(self, addr, num_bytes):
-        if not self.allow_unaligned:
-            if addr%num_bytes:
-                raise UnalignedException()
 
     def peek(self, addr, num_bytes):
         addr &= 0xFFFFFFFF
-        self.check_alignment(addr, num_bytes)
 
+        if addr%num_bytes:
+            raise UnalignedException()
+
+        paddr = addr >> PSHIFT
+        
+        #The UART technically can only handle a num_bytes of 1.
+        #I don't care. I say that if they try that, their impl is broken!
+        #This way I can keep the same code path...
+        
+        page = self._mem[paddr]
+
+        addr &= PMASK
+        
         val = 0
-        if addr == 0xA0001000:
-            if conf.DEBUG: print("getch:", end="", flush=True)
-            start=datetime.datetime.now()
-            val = util.getch()
-            end=datetime.datetime.now()
-            self._time_spent_waiting+= end-start
-            if conf.DEBUG: print(val)
-            val = ord(val)
-
+        if ENDIAN==LITTLE:
+            for i in range(num_bytes):
+                val |= page[i+addr] << (8*i)
         else:
-            if ENDIAN==LITTLE:
-                for i in range(num_bytes):
-                    val |= self._mem[i+addr] << (8*i)
-            else:
-                for i in range(num_bytes):
-                    val |= self._mem[num_bytes-1-i+addr] << (8*i)
-            if conf.DEBUG: print ("Read %d bytes at addr"%num_bytes, hex(addr), ", data=", hex(val))
+            for i in range(num_bytes):
+                val |= page[num_bytes-1-i+addr] << (8*i)
+        if conf.DEBUG: print ("Read %d bytes at addr"%num_bytes, hex(addr), ", data=", hex(val))
         return val
-
 
     def poke(self, addr, val, num_bytes):
         addr &= 0xFFFFFFFF
-        self.check_alignment(addr, num_bytes)
+        if addr%num_bytes:
+            raise UnalignedException()
 
-        if addr == 0xA0001000:
-            if conf.DEBUG:
-                print("******Printed char:", chr(val&0xFF))
-            else:
-                print(chr(val&0xFF), end="", flush=True)
+        paddr = addr >> PSHIFT
+
+        page = self._mem[paddr]
+        addr &= PMASK
 
         if ENDIAN==LITTLE:
             for i in range(num_bytes):
-                self._mem[i+addr] = (val >> (8*i)) & 0xFF
+                page[i+addr] = (val >> (8*i)) & 0xFF
         else:
             for i in range(num_bytes):
                 self._mem[num_bytes-1-i+addr] = (val >> (8*i)) & 0xFF
