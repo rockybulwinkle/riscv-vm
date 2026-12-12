@@ -69,7 +69,6 @@ class Memory:
                 self._mem[paddr] = page
            
             page[:len(pdata)] = pdata
-            print(page)
             paddr+=1
         
     def peek(self, addr, num_bytes):
