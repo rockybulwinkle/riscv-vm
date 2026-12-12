@@ -23,10 +23,10 @@ class OpCode:
     def call(cls, state):
         instr = state.mem.peek(state.regs.pc, 4)
         try:
-            op = op_cache[instr]
+            op = cls.op_cache[instr]
         except KeyError:
             op = cls.decode(instr)
-            op_cache[instr] = op
+            cls.op_cache[instr] = op
 
         return cls.execute(op, state)
 
