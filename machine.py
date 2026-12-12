@@ -27,16 +27,14 @@ class Machine:
         self.hit_main=False
 
     def run(self):
-        oldsp = self.state.regs.get(2)
+        if conf.DEBUG:
+            oldsp = self.state.regs.get(2)
         while True:
-            if self.state.regs.pc == 0x250:
-                self.hit_main=True
-
-            if conf.DEBUG and self.hit_main:
-                input("Hit main")
-            instr = self.state.mem.peek(self.state.regs.pc, 4)
-            if conf.DEBUG: print("PC is", hex(self.state.regs.pc))
-            if conf.DEBUG: print("instr is", bin(instr), hex(instr))
+            oldpc = self.state_regs.pc
+            instr = self.state.mem.peek(oldpc, 4)
+            if conf.DEBUG:
+                print("PC is", hex(self.state.regs.pc))
+                print("instr is", bin(instr), hex(instr))
             instr_opfield = instr&0b1111111
             try:
                 newpc = ops.op_lookup[instr_opfield].call(self.state, instr)
@@ -46,13 +44,14 @@ class Machine:
             if newpc is not None:
                 self.state.regs.pc = newpc
             else:
-                self.state.regs.pc += 4
-            newsp = self.state.regs.get(2)
-            if conf.DEBUG and oldsp != newsp:
-                print("New SP:", hex(newsp))
+                self.state.regs.pc = old_pc + 4
+            if conf.DEBUG:
+                newsp = self.state.regs.get(2)
+                if oldsp != newsp:
+                    print("New SP:", hex(newsp))
             
-            oldsp=newsp
-            if conf.DEBUG: print()
+                oldsp=newsp
+                print()
             self.cycles+=1
 
 if __name__=="__main__":
