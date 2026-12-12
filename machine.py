@@ -38,11 +38,12 @@ class Machine:
             if conf.DEBUG: print("PC is", hex(self.state.regs.pc))
             if conf.DEBUG: print("instr is", bin(instr), hex(instr))
             instr&=0b1111111
-            newpc = ops.op_lookup[instr].call(self.state)
-            if newpc == "exit":
-                self.state.regs.pc += 4
+            try:
+                newpc = ops.op_lookup[instr].call(self.state)
+            except ops.ECallException:
                 return
-            elif newpc is not None:
+
+            if newpc is not None:
                 self.state.regs.pc = newpc
             else:
                 self.state.regs.pc += 4

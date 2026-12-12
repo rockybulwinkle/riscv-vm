@@ -333,11 +333,14 @@ class Fence(IType):
     def execute(cls, op, state):
         pass
 
+
+class ECallException(Exception):
+    pass
+
 class ECall(RType):
     @classmethod
     def execute(cls, op, state):
-        #Machine class checks for return value "exit" and stops if it sees it
-        return "exit"
+        raise ECallException()
 
 op_lookup = dict()
 op_lookup[0b0110111] = LUI
