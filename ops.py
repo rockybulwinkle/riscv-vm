@@ -156,12 +156,15 @@ class JAL(JType):
         return pc + JType.sign_extend(op.imm)
 
 class JALR(IType):
+    RETVAL_MASK = util.generate_mask(31,1)
     @classmethod
     def execute(cls, op, state):
         pc = state.regs.pc
+        #Must use the old values, in case rd field is same as rs1 field!
+        retval = IType.sign_extend(op.imm) + state.regs.get(op.rs1)
         state.regs.set(op.rd, pc+4)
 
-        return IType.sign_extend(op.imm) + state.regs.get(op.rs1)
+        return retval & self.RETVAL_MASK
 
 class Branch(BType):
     BEQ= 0b000
