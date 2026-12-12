@@ -50,6 +50,28 @@ class Memory:
         self._mem[UART_PAGE] = UART(self)
         self._time_spent_waiting = datetime.timedelta()
 
+
+    def load_pages(self, addr, filelike):
+        if addr%(1<<PSHIFT):
+            #Don't worry about unaligned for now...
+            raise UnalignedException()
+
+        paddr = addr >> PSHIFT
+        while True:
+            pdata = filelike.read(1<<PSHIFT)
+            if not len(pdata):
+                break
+
+            try:
+                page = self._mem[paddr]
+            except:
+                page = bytearray(1 << PSHIFT)
+                self._mem[paddr] = page
+           
+            page[:len(pdata)] = pdata
+            print(page)
+            paddr+=1
+        
     def peek(self, addr, num_bytes):
         addr &= 0xFFFFFFFF
 

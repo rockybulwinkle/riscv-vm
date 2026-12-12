@@ -11,14 +11,7 @@ class Machine:
         self.cycles=0
         self.state = state.MachineState()
         with open(sys.argv[1], "rb") as prog:
-            addr = 0
-            b = prog.read(1)
-            while b:
-                b = b[0]
-                if conf.DEBUG: print(hex(b))
-                self.state.mem.poke(addr, b, 1)
-                addr += 1
-                b = prog.read(1)
+            self.state.mem.load_pages(0, prog)
         #using the ARM Cortex M1 standard for how we initialize PC and SP.
         self.state.regs.pc = self.state.mem.peek(4, 4)
         self.state.regs.set(2, self.state.mem.peek(0,4))
